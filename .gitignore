@@ -32,3 +32,6 @@ models/*.joblib
 
 # Temporary files
 *.log
+
+# Raw datasets
+data/raw/*.csv
