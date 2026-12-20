@@ -35,3 +35,6 @@ models/*.joblib
 
 # Raw datasets
 data/raw/*.csv
+
+# Generated interactive EDA reports
+reports/figures/*.html
