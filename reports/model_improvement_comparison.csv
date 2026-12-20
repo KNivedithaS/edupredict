@@ -1,0 +1,5 @@
+Model,CV_R2,Best_Parameters
+Random Forest,0.30204301683339285,"{'model__max_depth': 8, 'model__min_samples_leaf': 4, 'model__n_estimators': 200}"
+Extra Trees,0.2856102073472121,"{'model__max_depth': 12, 'model__min_samples_leaf': 4, 'model__n_estimators': 200}"
+Gradient Boosting,0.2627745547666438,"{'model__learning_rate': 0.05, 'model__max_depth': 2, 'model__min_samples_leaf': 4, 'model__n_estimators': 100}"
+Ridge,0.25201354909435525,{'model__alpha': 50}

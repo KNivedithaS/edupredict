@@ -28,7 +28,7 @@ __pycache__/
 Thumbs.db
 
 # Generated model files
-models/*.joblib
+models/student_model_improved.joblib
 
 # Temporary files
 *.log
