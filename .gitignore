@@ -38,3 +38,7 @@ data/raw/*.csv
 
 # Generated interactive EDA reports
 reports/figures/*.html
+
+
+# Generated batch prediction output
+reports/batch_predictions.csv
