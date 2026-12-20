@@ -1,0 +1,4 @@
+Model,R2,MAE,RMSE,CV_R2
+Random Forest,0.174,2.0681,2.8381,0.2869
+Ridge Regression,0.1624,2.1518,2.858,0.2719
+Linear Regression,0.1602,2.1564,2.8618,0.2707
