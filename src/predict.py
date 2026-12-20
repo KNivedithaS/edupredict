@@ -8,28 +8,24 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = PROJECT_ROOT / "models" / "student_model.joblib"
 
 
-def get_choice(question, options):
+def get_choice(question, options, descriptions=None):
     while True:
-        value = input(
-            f"{question} ({'/'.join(options)}): "
-        ).strip()
+        print(f"\n{question}")
 
-        # Accept uppercase and lowercase input
-        value = value.upper() if all(
-            option.isupper() for option in options
-        ) else value.lower()
+        for code, description in (descriptions or {}).items():
+            print(f"  {code} - {description}")
 
-        normalized_options = [
-            option.upper() if all(
-                item.isupper() for item in options
-            ) else option.lower()
-            for option in options
-        ]
+        value = input("Enter your choice: ").strip().lower()
+        value = value.replace(" ", "_")
 
-        if value in normalized_options:
-            return options[normalized_options.index(value)]
+        normalized = {
+            option.lower(): option for option in options
+        }
 
-        print("Invalid choice. Please select:", ", ".join(options))
+        if value in normalized:
+            return normalized[value]
+
+        print("Invalid choice. Please try again.")
 
 
 def get_number(question, minimum, maximum=None):
@@ -50,61 +46,183 @@ def get_number(question, minimum, maximum=None):
 
 def collect_student_details():
 
-    print("\n" + "=" * 45)
+    print("\n" + "=" * 50)
     print("       EDUPREDICT - STUDENT DETAILS")
-    print("=" * 45)
+    print("=" * 50)
 
     student = {}
 
-    student["school"] = get_choice("School", ["GP", "MS"])
-    student["sex"] = get_choice("Sex", ["F", "M"])
-    student["age"] = get_number("Age", 15, 22)
-    student["address"] = get_choice("Address", ["U", "R"])
-    student["famsize"] = get_choice("Family size", ["LE3", "GT3"])
-    student["Pstatus"] = get_choice("Parents' status", ["T", "A"])
+    student["school"] = get_choice(
+        "School",
+        ["GP", "MS"],
+        {"GP": "Gabriel Pereira", "MS": "Mousinho da Silveira"}
+    )
 
-    student["Medu"] = get_number("Mother's education (0-4)", 0, 4)
-    student["Fedu"] = get_number("Father's education (0-4)", 0, 4)
+    student["sex"] = get_choice(
+        "Sex", ["F", "M"],
+        {"F": "Female", "M": "Male"}
+    )
+
+    student["age"] = get_number("Age (15-22)", 15, 22)
+
+    student["address"] = get_choice(
+        "Home address",
+        ["U", "R"],
+        {"U": "Urban", "R": "Rural"}
+    )
+
+    student["famsize"] = get_choice(
+        "Family size",
+        ["LE3", "GT3"],
+        {"LE3": "3 or fewer members", "GT3": "More than 3 members"}
+    )
+
+    student["Pstatus"] = get_choice(
+        "Parents' living status",
+        ["T", "A"],
+        {"T": "Living together", "A": "Living apart"}
+    )
+
+    education = {
+        0: "No education",
+        1: "Primary education (up to 4th grade)",
+        2: "5th to 9th grade",
+        3: "Secondary education",
+        4: "Higher education"
+    }
+
+    student["Medu"] = get_choice(
+        "Mother's education level",
+        ["0", "1", "2", "3", "4"],
+        {str(k): v for k, v in education.items()}
+    )
+    student["Medu"] = int(student["Medu"])
+
+    student["Fedu"] = get_choice(
+        "Father's education level",
+        ["0", "1", "2", "3", "4"],
+        {str(k): v for k, v in education.items()}
+    )
+    student["Fedu"] = int(student["Fedu"])
 
     jobs = ["teacher", "health", "services", "at_home", "other"]
 
-    student["Mjob"] = get_choice("Mother's job", jobs)
-    student["Fjob"] = get_choice("Father's job", jobs)
+    job_descriptions = {
+        "teacher": "Teacher",
+        "health": "Healthcare",
+        "services": "Services",
+        "at_home": "At home",
+        "other": "Other"
+    }
+
+    student["Mjob"] = get_choice(
+        "Mother's occupation", jobs, job_descriptions
+    )
+
+    student["Fjob"] = get_choice(
+        "Father's occupation", jobs, job_descriptions
+    )
 
     student["reason"] = get_choice(
-        "Reason for choosing school",
-        ["home", "reputation", "course", "other"]
+        "Main reason for choosing this school",
+        ["home", "reputation", "course", "other"],
+        {
+            "home": "Close to home",
+            "reputation": "School reputation",
+            "course": "Course preference",
+            "other": "Other reason"
+        }
     )
 
     student["guardian"] = get_choice(
-        "Guardian", ["mother", "father", "other"]
+        "Main guardian",
+        ["mother", "father", "other"],
+        {
+            "mother": "Mother",
+            "father": "Father",
+            "other": "Other"
+        }
     )
 
-    student["traveltime"] = get_number("Travel time (1-4)", 1, 4)
-    student["studytime"] = get_number("Study time (1-4)", 1, 4)
-    student["failures"] = get_number("Past failures (0-3)", 0, 3)
+    student["traveltime"] = get_choice(
+        "Travel time to school",
+        ["1", "2", "3", "4"],
+        {
+            "1": "Less than 15 minutes",
+            "2": "15 to 30 minutes",
+            "3": "30 minutes to 1 hour",
+            "4": "More than 1 hour"
+        }
+    )
+    student["traveltime"] = int(student["traveltime"])
+
+    student["studytime"] = get_choice(
+        "Weekly study time",
+        ["1", "2", "3", "4"],
+        {
+            "1": "Less than 2 hours",
+            "2": "2 to 5 hours",
+            "3": "5 to 10 hours",
+            "4": "More than 10 hours"
+        }
+    )
+    student["studytime"] = int(student["studytime"])
+
+    student["failures"] = get_number(
+        "Number of past class failures (0-3)", 0, 3
+    )
 
     yes_no_fields = [
         "schoolsup", "famsup", "paid", "activities",
         "nursery", "higher", "internet", "romantic"
     ]
 
+    descriptions = {
+        "schoolsup": "Extra educational support",
+        "famsup": "Family educational support",
+        "paid": "Extra paid classes",
+        "activities": "Extracurricular activities",
+        "nursery": "Attended nursery school",
+        "higher": "Wants to pursue higher education",
+        "internet": "Internet access at home",
+        "romantic": "Currently in a romantic relationship"
+    }
+
     for field in yes_no_fields:
         student[field] = get_choice(
-            f"{field} (yes/no)", ["yes", "no"]
+            descriptions[field], ["yes", "no"],
+            {"yes": "Yes", "no": "No"}
         )
 
-    rating_fields = [
-        "famrel", "freetime", "goout",
-        "Dalc", "Walc", "health"
-    ]
+    rating_fields = {
+    "famrel": "Family relationship quality",
+    "freetime": "Free time after school",
+    "goout": "Going out with friends",
+    "Dalc": "Workday alcohol consumption",
+    "Walc": "Weekend alcohol consumption",
+    "health": "Current health status"
+    }
 
-    for field in rating_fields:
-        student[field] = get_number(f"{field} (1-5)", 1, 5)
+    for field, question in rating_fields.items():
 
-    student["absences"] = get_number("Number of absences", 0)
+        if field == "health":
+            description = "1 = Very poor, 5 = Very good"
+        elif field in ["Dalc", "Walc"]:
+            description = "1 = Very low, 5 = Very high"
+        elif field == "famrel":
+            description = "1 = Very bad, 5 = Excellent"
+        else:
+            description = "1 = Very low, 5 = Very high"
+
+        print(f"\n{question}")
+        print(description)
+
+        student[field] = get_number("Enter rating (1-5)", 1, 5)
+
+    student["absences"] = get_number("Number of school absences", 0)
 
     return pd.DataFrame([student])
+
 
 
 def main():
@@ -114,7 +232,7 @@ def main():
 
     if not MODEL_PATH.exists():
         print("\nError: Trained model not found.")
-        print("Please train the model before making predictions.")
+        print("Please check the models folder.")
         return
 
     model = joblib.load(MODEL_PATH)
@@ -122,21 +240,20 @@ def main():
     student_data = collect_student_details()
 
     prediction = model.predict(student_data)[0]
-
     prediction = max(0, min(20, prediction))
 
-    print("\n" + "=" * 45)
-    print("          PREDICTION RESULT")
-    print("=" * 45)
+    print("\n" + "=" * 50)
+    print("              PREDICTION RESULT")
+    print("=" * 50)
 
-    print(f"Estimated Final Grade: {prediction:.2f} / 20")
+    print(f"\nEstimated Final Grade: {prediction:.2f} / 20")
 
-    print("\nNote:")
+    print("\nImportant:")
     print("This is an estimated grade, not an actual result.")
-    print("Predictions may contain significant errors.")
+    print("Predictions may contain errors.")
     print("Use this result only as an informational reference.")
 
-    print("=" * 45)
+    print("=" * 50)
 
 
 if __name__ == "__main__":
