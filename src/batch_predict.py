@@ -36,6 +36,7 @@ def predict_batch(input_data, model, expected_columns):
 
     return results
 
+
 def batch_predict():
 
     print("\n" + "=" * 45)
@@ -43,59 +44,62 @@ def batch_predict():
     print("=" * 45)
 
     if not MODEL_PATH.exists():
-        print("Error: Trained model not found.")
+        print("\nError: Trained model not found.")
         return
 
-    # Get CSV file path
-    file_path = input("\nEnter student CSV file path: ").strip().strip('"')
+    file_path = input(
+        "\nEnter student CSV file path: "
+    ).strip().strip('"')
+
     file_path = Path(file_path)
 
     if not file_path.is_absolute():
         file_path = PROJECT_ROOT / file_path
 
     if not file_path.exists():
-        print("Error: File not found.")
+        print("\nError: File not found.")
         return
 
     try:
-        # Load input data
+        # Read semicolon-separated CSV
         input_data = pd.read_csv(file_path, sep=";")
 
-        # Get expected features
+        # Get required feature columns
         reference_data = load_dataset("student-por.csv")
+
         expected_columns = [
             col for col in reference_data.columns
             if col not in ["G1", "G2", "G3"]
         ]
 
-        # Preparing results
-        results = predict_batch(
-        input_data,
-        model,
-        expected_columns
-        )
-        
-        # Keep only required input features
-        student_data = input_data[expected_columns]
-
-        # Load model
+        # Load trained model
         model = joblib.load(MODEL_PATH)
 
-        # Predict grades
-        predictions = model.predict(student_data)
+        # Generate predictions
+        results = predict_batch(
+            input_data,
+            model,
+            expected_columns
+        )
 
-        # Prepare results
-        results = student_data.copy()
-        results["Predicted_G3"] = predictions.round(2)
+        # Save prediction results
+        OUTPUT_PATH.parent.mkdir(
+            parents=True,
+            exist_ok=True
+        )
 
-        # Save output
-        OUTPUT_PATH.parent.mkdir(exist_ok=True)
         results.to_csv(OUTPUT_PATH, index=False)
 
         print("\nBatch prediction completed!")
         print("Total students:", len(results))
+
         print("\nPrediction preview:")
-        print(results[["Predicted_G3"]].head(10).to_string(index=False))
+        print(
+            results[["Predicted_G3"]]
+            .head(10)
+            .to_string(index=False)
+        )
+
         print("\nResults saved at:")
         print(OUTPUT_PATH)
 
